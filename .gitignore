@@ -11,3 +11,5 @@ coverage/
 # Kiro steering is local to this machine, not project code
 .kiro/steering/
 *.tsbuildinfo
+# Demo video build (scripts, screens, narration, output) stays local
+docs/video/
