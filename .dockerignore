@@ -1,0 +1,16 @@
+**/node_modules
+**/lib
+**/dist
+**/cdk.out
+**/coverage
+**/test-reports
+.git
+.kiro
+.env
+.env.*
+!.env.example
+docs
+infra
+prototype
+whatsapp-gateway
+*.md

@@ -3,10 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ApiError } from './api';
 import { App } from './App';
+import { idToken, initAuth, isLocalMode, isSignedIn } from './auth';
 import { ErrorBox, StatusTag } from './components';
 import { inr } from './format';
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); localStorage.clear(); window.history.pushState({}, '', '/'); });
+afterEach(async () => {
+  cleanup(); vi.restoreAllMocks(); localStorage.clear(); window.history.pushState({}, '', '/');
+  await initAuth(() => Promise.reject(new Error('reset')));
+});
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -52,5 +56,32 @@ describe('routing', () => {
     await waitFor(() => expect(screen.getByLabelText('6-digit OTP')).toBeTruthy());
     expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/api/public/agreements/') && String(u).endsWith('/otp'))).toBe(true);
     expect(fetchMock.mock.calls.every(([, init]) => !(init?.headers as Record<string, string> | undefined)?.authorization)).toBe(true);
+  });
+});
+describe('local mode (docker compose up)', () => {
+  const local = { region: '', userPoolId: '', userPoolClientId: '', localMode: true };
+  test('needs no sign-in and sends no Cognito token', async () => {
+    expect(isSignedIn()).toBe(false);
+    await initAuth(async () => local);
+    expect(isLocalMode()).toBe(true);
+    expect(isSignedIn()).toBe(true);
+    expect(await idToken()).toBe('local-mode');
+  });
+  test('a missing config keeps the normal sign-in page', async () => {
+    await initAuth(() => Promise.reject(new Error('Configuration missing')));
+    expect(isLocalMode()).toBe(false);
+    expect(isSignedIn()).toBe(false);
+  });
+  test('opens straight on the purchases screen, without a sign-out button', async () => {
+    await initAuth(async () => local);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json([]));
+    render(<App />);
+    await waitFor(() => expect(screen.getByText('No purchases yet.')).toBeTruthy());
+    expect(screen.getByRole('heading', { name: 'Tell me what you need' })).toBeTruthy();
+    expect(screen.getAllByText('Local mode').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Sign out')).toBeNull();
+    expect(screen.queryByRole('heading', { name: /Buy in bulk/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    expect(screen.queryByText('Sign out')).toBeNull();
   });
 });

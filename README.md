@@ -6,7 +6,7 @@
 
 **You run your business. We find your deal.**
 
-Built by **DeadCode Labs** for the **Wispr x Scaler Hackathon**
+Built by **DeadCode Labs** for the **Scaler x Wispr Flow Hackathon**
 
 <p>
 <img src="https://img.shields.io/badge/Voice-Hindi%20·%20मराठी%20·%20English%20·%20Hinglish-00BAF2?style=for-the-badge" alt="Languages" />
@@ -21,7 +21,7 @@ Built by **DeadCode Labs** for the **Wispr x Scaler Hackathon**
 <img src="https://img.shields.io/badge/tests-automated-0F6B3A?style=flat-square" alt="Automated tests" />
 </p>
 
-[**How it works**](#-how-it-works) · [**See it in action**](#-see-it-in-action) · [**Why trust it**](#-why-buyers-can-trust-it) · [**Architecture**](#-architecture) · [**Team**](#-meet-the-developers) · [**For developers**](#-for-developers)
+[**Run with Docker**](#-run-it-with-one-command) · [**How it works**](#-how-it-works) · [**See it in action**](#-see-it-in-action) · [**Why trust it**](#-why-buyers-can-trust-it) · [**Architecture**](#-architecture) · [**Team**](#-meet-the-developers) · [**For developers**](#-for-developers)
 
 <br />
 
@@ -31,6 +31,31 @@ Built by **DeadCode Labs** for the **Wispr x Scaler Hackathon**
 
 ---
 
+## 🐳 Run it with one command
+
+You need [Docker](https://docs.docker.com/get-docker/) and nothing else. No account, no keys, no `.env` file.
+
+```bash
+git clone https://github.com/Jayom5797/FindMyDeal.git
+cd FindMyDeal
+docker compose up --build
+```
+
+Open **http://localhost:3000**. The purchases screen opens straight away (no sign-in in local mode). Data stays in memory and clears when the container stops.
+
+Features that need an outside service show **"key not set"** with what to add, instead of failing. To switch one on, copy `.env.example` to `.env`, fill in what you have and run `docker compose up` again.
+
+| Feature | Variables in `.env` | Without it |
+|---|---|---|
+| Understanding requests, quotes, bills (Amazon Bedrock) | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | "key not set" when you send a request |
+| Spec and dealer web research (Tavily) | `TAVILY_API_KEY` | "key not set" |
+| Voice requests in Indian languages (Sarvam) | `SARVAM_API_KEY` | The browser's own speech recognition is used |
+| AI phone calls to dealers (OmniDimension) | `OMNIDIM_API_KEY`, `OMNIDIM_AGENT_ID` | "key not set" |
+| Your own WhatsApp | Run `whatsapp-gateway/` and set `GATEWAY_SECRET` | The WhatsApp page says it is not configured |
+
+Maps, dealer search on OpenStreetMap, GST and landed-cost maths, the agreement and the deal record need no key.
+
+> Local mode has no sign-in. Run it on your own machine, not on a public server. The AWS deployment (Cognito sign-in, DynamoDB, S3) is described under [For developers](#-for-developers).
 ## 🧩 The problem
 
 Imagine you run a welding shop. A housing society has just ordered **100 safety doors** from you. Now you need hundreds of hinges, handles and steel sections.

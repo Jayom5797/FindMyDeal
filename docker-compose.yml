@@ -1,0 +1,25 @@
+# One command: docker compose up --build   then open http://localhost:3000
+# Works with no .env file and no keys. Features that need a key show "key not set" until you add it.
+# To add keys: copy .env.example to .env, fill in what you have, run docker compose up again.
+services:
+  app:
+    build: .
+    image: findmydeal:local
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      # AI model (Amazon Bedrock): reads requests, quotes and bills
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-}
+      # Spec and dealer web research
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      # Indian-language speech-to-text for the microphone
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      # AI phone calls to dealers
+      OMNIDIM_API_KEY: ${OMNIDIM_API_KEY:-}
+      OMNIDIM_AGENT_ID: ${OMNIDIM_AGENT_ID:-}
+    restart: unless-stopped

@@ -1,4 +1,4 @@
-import { loadConfig } from './config';
+import { AppConfig, loadConfig } from './config';
 
 /**
  * Minimal Amazon Cognito user-pool client over the public JSON API (no SDK).
@@ -22,6 +22,14 @@ async function cognito<T>(target: string, body: object): Promise<T> {
   return json;
 }
 
+/** Local mode (docker compose up) has no Cognito: the server treats every request as one built-in buyer. */
+let localMode = false;
+/** Reads /config.json once at start-up. A missing or broken config leaves the normal sign-in page, which reports it. */
+export async function initAuth(load: () => Promise<AppConfig> = loadConfig): Promise<void> {
+  localMode = false;
+  try { localMode = (await load()).localMode === true; } catch { /* the sign-in page shows the configuration error */ }
+}
+export function isLocalMode(): boolean { return localMode; }
 function save(t: Tokens): void { localStorage.setItem(STORAGE_KEY, JSON.stringify(t)); }
 function load(): Tokens | null {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Tokens | null; } catch { return null; }
@@ -44,10 +52,11 @@ export async function signIn(email: string, password: string): Promise<void> {
 
 export function signOut(): void { localStorage.removeItem(STORAGE_KEY); }
 
-export function isSignedIn(): boolean { return load() !== null; }
+export function isSignedIn(): boolean { return localMode || load() !== null; }
 
 /** Current ID token, refreshed when close to expiry. Throws when the session cannot be renewed. */
 export async function idToken(): Promise<string> {
+  if (localMode) return 'local-mode';
   const t = load();
   if (!t) throw new Error('Not signed in');
   if (Date.now() < t.expiresAt - REFRESH_MARGIN_MS) return t.idToken;

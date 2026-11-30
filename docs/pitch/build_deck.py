@@ -141,7 +141,8 @@ text(s, Inches(0.8), Inches(3.25), Inches(7.2), Inches(1.3), "Your AI buying age
 text(s, Inches(0.8), Inches(4.75), Inches(7.0), Inches(1.2),
      "Speak what you need in Hindi, Marathi or Hinglish. FindMyDeal researches the specs, finds dealers, gets quotes on WhatsApp and by phone, negotiates within your limits and closes the deal. You approve every step.",
      size=17, color=MUTED)
-text(s, Inches(0.8), Inches(6.45), Inches(7), Inches(0.4), [[("Live: ", {"bold": True, "color": NAVY}), (APP_URL, {"color": SKY})]], size=14)
+text(s, Inches(0.8), Inches(6.2), Inches(7.2), Inches(0.4), [[("Wisper x Scaler Hackathon", {"bold": True, "color": NAVY}), (" · DeadCode Labs", {"color": MUTED})]], size=16)
+text(s, Inches(0.8), Inches(6.7), Inches(7), Inches(0.4), [[("Live: ", {"bold": True, "color": NAVY}), (APP_URL, {"color": SKY})]], size=14)
 steps = ["Speak the request", "Specs researched", "Dealers found", "Quotes by WhatsApp and calls", "Best landed cost", "e-Agreement + UPI advance", "Tamper-evident record"]
 for i, t in enumerate(steps):
     y = Inches(0.95) + i * Inches(0.82)
@@ -362,9 +363,10 @@ for i, (t, items) in enumerate(road):
     card(s, Inches(0.7) + i * Inches(4.05), Inches(1.9), Inches(3.85), Inches(3.0), t, items, accent=[SKY, NAVY, OK][i], title_size=20)
 box(s, Inches(0.7), Inches(5.15), Inches(11.95), Inches(1.4), fill=NAVY, line=None)
 text(s, Inches(1.0), Inches(5.25), Inches(8.2), Inches(1.2),
-     [[("Try it live: ", {"bold": True, "color": SKY}), (APP_URL, {"color": WHITE})], [("Team: ", {"bold": True, "color": SKY}), ("Om Singh · Utsav Singh", {"color": WHITE})]],
+     [[("Try it live: ", {"bold": True, "color": SKY}), (APP_URL, {"color": WHITE})], [("Run it: ", {"bold": True, "color": SKY}), ("docker compose up --build, then open localhost:3000", {"color": WHITE})],
+      [("Team: ", {"bold": True, "color": SKY}), ("Om Singh · Utsav Singh · Vikas Tiwari", {"color": WHITE})]],
      size=18, anchor=MSO_ANCHOR.MIDDLE, spacing=1.3)
-text(s, Inches(9.2), Inches(5.25), Inches(3.3), Inches(1.2), "Thank you", size=34, color=WHITE, bold=True, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE)
+text(s, Inches(9.2), Inches(5.25), Inches(3.3), Inches(1.2), [[("Thank you", {"size": 34, "bold": True})], [("Wisper x Scaler Hackathon", {"size": 14, "color": SKY})]], size=34, color=WHITE, bold=True, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE)
 
 prs.save(OUT)
 print(f"saved {OUT} ({len(prs.slides)} slides)")

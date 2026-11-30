@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from 'react';
-import { isSignedIn, signOut } from './auth';
+import { isLocalMode, isSignedIn, signOut } from './auth';
 import { Brand } from './components';
 import { IconArrow, IconBag, IconChat, IconClose, IconLogout, IconMenu } from './icons';
 import { AgreementPage } from './pages/AgreementPage';
@@ -43,6 +43,7 @@ export function App() {
   }
 
   const onWhatsApp = path === '/whatsapp';
+  const local = isLocalMode();
   const doSignOut = (): void => { signOut(); setSignedIn(false); navigate('/'); };
   const links: { label: string; short: string; icon: ReactNode; on: boolean; go: () => void }[] = [
     { label: 'My purchases', short: 'Purchases', icon: <IconBag />, on: !onWhatsApp, go: () => navigate('/') },
@@ -58,13 +59,15 @@ export function App() {
           </button>
         ))}
         <span className={s.spacer} />
-        <button className={s.railBtn} onClick={doSignOut}><span className={s.railIcon}><IconLogout /></span>Sign out</button>
+        {local
+          ? <span className={`${s.tag} ${s.gray}`} title="No sign-in in local mode. Integrations without a key show 'key not set'.">Local mode</span>
+          : <button className={s.railBtn} onClick={doSignOut}><span className={s.railIcon}><IconLogout /></span>Sign out</button>}
       </nav>
       <header className={s.mobileBar}>
         <Brand onClick={() => navigate('/')} />
         <button className={s.iconBtn} aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><IconMenu /></button>
       </header>
-      {menuOpen && <MobileMenu links={links} onSignOut={doSignOut} onClose={() => setMenuOpen(false)} />}
+      {menuOpen && <MobileMenu links={links} onSignOut={local ? null : doSignOut} onClose={() => setMenuOpen(false)} />}
       <main className={`${s.main} ${caseMatch ? s.mainWide : ''}`} id="main">
         {onWhatsApp ? <WhatsAppPage />
           : caseMatch ? <Workspace caseId={caseMatch[1]} onSessionExpired={() => setSignedIn(false)} />
@@ -74,7 +77,7 @@ export function App() {
   );
 }
 /** Full-screen phone menu with large tap targets. */
-function MobileMenu({ links, onSignOut, onClose }: { links: { label: string; on: boolean; go: () => void }[]; onSignOut: () => void; onClose: () => void }) {
+function MobileMenu({ links, onSignOut, onClose }: { links: { label: string; on: boolean; go: () => void }[]; onSignOut: (() => void) | null; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -92,7 +95,7 @@ function MobileMenu({ links, onSignOut, onClose }: { links: { label: string; on:
         {links.map((l) => (
           <li key={l.label}><button className={`${s.menuItem} ${l.on ? s.menuItemOn : ''}`} aria-current={l.on ? 'page' : undefined} onClick={() => { onClose(); l.go(); }}>{l.label}<IconArrow /></button></li>
         ))}
-        <li><button className={s.menuItem} onClick={() => { onClose(); onSignOut(); }}>Sign out<IconArrow /></button></li>
+        {onSignOut && <li><button className={s.menuItem} onClick={() => { onClose(); onSignOut(); }}>Sign out<IconArrow /></button></li>}
       </ul>
       <div className={s.menuFoot}>
         <div className={s.menuFootTitle}>You stay in control</div>

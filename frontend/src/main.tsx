@@ -5,4 +5,6 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/noto-sans-devanagari';
 import { App } from './App';
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+import { initAuth } from './auth';
+// Local mode is known only after /config.json is read, so start rendering after that.
+void initAuth().then(() => createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>));
