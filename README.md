@@ -6,7 +6,7 @@
 
 **You run your business. We find your deal.**
 
-Built by **DeadCode Labs** for the **Wisper x Scaler Hackathon**
+Built by **DeadCode Labs** for the **Wispr x Scaler Hackathon**
 
 <p>
 <img src="https://img.shields.io/badge/Voice-Hindi%20·%20मराठी%20·%20English%20·%20Hinglish-00BAF2?style=for-the-badge" alt="Languages" />
